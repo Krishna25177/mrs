@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>A Sweet Surprise For You 💖</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800&family=Pacifico&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body, html { width: 100%; height: 100%; overflow: hidden; background: #fff0f3; font-family: 'Nunito', sans-serif; color: #590d22; user-select: none; -webkit-touch-callout: none; }
+
+        /* Bouncy Background */
+        #bg { position: fixed; inset: 0; background: radial-gradient(circle at top left, #ffc8dd, transparent 50%), radial-gradient(circle at bottom right, #ffb3c6, transparent 50%), #fff0f3; z-index: -1; animation: softBreathe 5s infinite alternate ease-in-out; }
+        @keyframes softBreathe { 0% { opacity: 0.8; } 100% { opacity: 1; } }
+
+        /* Floating Background Hearts */
+        #bg-hearts { position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .bg-heart { position: absolute; font-size: 20px; color: rgba(255, 77, 109, 0.4); bottom: -50px; animation: floatUp linear infinite; }
+        @keyframes floatUp { 0% { transform: translateY(0) scale(0.8) rotate(0deg); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-100vh) scale(1.5) rotate(360deg); opacity: 0; } }
+
+        /* Stages */
+        .stage { position: absolute; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; opacity: 0; visibility: hidden; transform: scale(0.8); transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+        .stage.active { opacity: 1; visibility: visible; transform: scale(1); }
+
+        /* General Cute UI */
+        .cute-box { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 4px solid #ffb3c6; border-radius: 35px; padding: 35px 25px; width: 100%; max-width: 350px; text-align: center; box-shadow: 0 20px 40px rgba(255, 77, 109, 0.2); position: relative; }
+        .cute-box::before { content: '✨'; position: absolute; top: -15px; left: -10px; font-size: 30px; animation: twinkle 2s infinite; }
+        .title { font-family: 'Pacifico', cursive; color: #ff4d6d; font-size: 34px; margin-bottom: 15px; text-shadow: 2px 2px 0px #ffe5ec; }
+        
+        /* Bouncy Buttons */
+        .btn { background: linear-gradient(135deg, #ff4d6d, #ff758f); color: #fff; border: none; padding: 15px 30px; border-radius: 50px; font-family: 'Fredoka One', cursive; font-size: 18px; cursor: pointer; box-shadow: 0 8px 20px rgba(255, 77, 109, 0.4); transition: 0.2s; margin-top: 15px; width: 100%; }
+        .btn:active { transform: scale(0.9) translateY(4px); box-shadow: 0 2px 10px rgba(255, 77, 109, 0.4); }
+
+        /* 🔐 STAGE 1: PASSWORD */
+        .pin-input { width: 100%; padding: 15px; border-radius: 20px; border: 3px solid #ffb3c6; font-size: 28px; text-align: center; letter-spacing: 12px; font-family: 'Fredoka One'; color: #ff4d6d; outline: none; margin-bottom: 10px; background: #fff0f3; transition: 0.3s; }
+        .pin-input:focus { border-color: #ff4d6d; background: #fff; }
+        .error-msg { color: #d90429; font-size: 15px; font-weight: 800; opacity: 0; transition: 0.3s; margin-bottom: 5px; height: 20px; }
+        .wiggle { animation: shake 0.4s ease-in-out; }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 50% { transform: translateX(10px); } 75% { transform: translateX(-10px); } }
+
+        /* 📜 STAGE 2: SHAYARI */
+        .shayari-box { font-weight: 800; font-size: 16px; color: #800f2f; margin-bottom: 15px; padding: 18px; background: #fff; border-radius: 20px; border: 3px solid #ffb3c6; box-shadow: 0 10px 20px rgba(255, 77, 109, 0.1); opacity: 0; transform: scale(0.5) translateY(50px); transition: all 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); position: relative; }
+        .shayari-box.show { opacity: 1; transform: scale(1) translateY(0); }
+        .shayari-box::after { content: '🌸'; position: absolute; bottom: -10px; right: -10px; font-size: 24px; }
+        #final-btn { opacity: 0; transform: scale(0.8); pointer-events: none; transition: all 0.5s ease; }
+        #final-btn.show { opacity: 1; transform: scale(1); pointer-events: auto; }
+
+        /* 💋 STAGE 3: VIRTUAL KISS (POLAROID) */
+        .polaroid { background: #fff; padding: 15px 15px 50px 15px; border-radius: 10px; box-shadow: 0 15px 35px rgba(255, 77, 109, 0.3); position: relative; width: 260px; height: 320px; transform: rotate(-3deg); transition: 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; }
+        .polaroid::before { content: '📌'; position: absolute; top: -15px; left: 50%; transform: translateX(-50%); font-size: 30px; z-index: 2; }
+        .my-photo { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; pointer-events: none; border: 1px solid #ffe5ec; }
+        .polaroid-text { position: absolute; bottom: 15px; left: 0; width: 100%; text-align: center; font-family: 'Pacifico'; color: #ff4d6d; font-size: 20px; }
+        
+        /* Squish effect while kissing */
+        .polaroid.kissing { transform: rotate(0deg) scale(0.95); box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4); }
+
+        /* Progress Bar */
+        .kiss-bar-bg { width: 260px; height: 20px; background: #fff; border-radius: 20px; margin-top: 30px; overflow: hidden; display: none; border: 3px solid #ffb3c6; position: relative; }
+        .kiss-bar-fill { width: 0%; height: 100%; background: repeating-linear-gradient(45deg, #ff4d6d, #ff4d6d 10px, #ff758f 10px, #ff758f 20px); transition: width 0.1s linear; }
+        #status-text { font-weight: 800; font-size: 16px; color: #ff4d6d; margin-top: 15px; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+
+        /* Particle Hearts from Kiss */
+        .kiss-particle { position: absolute; font-size: 25px; pointer-events: none; animation: popHeart 1s ease-out forwards; z-index: 50; }
+        @keyframes popHeart { 0% { transform: scale(0.5) translateY(0); opacity: 1; } 100% { transform: scale(1.5) translateY(-100px); opacity: 0; } }
+
+        /* 📸 STAGE 4: FINAL SURPRISE */
+        .couple-polaroid { background: #fff; padding: 15px 15px 60px 15px; border-radius: 10px; box-shadow: 0 20px 40px rgba(0,0,0,0.2); width: 280px; height: 340px; transform: rotate(2deg); margin-bottom: 25px; position: relative; }
+        .couple-polaroid::before { content: '💖'; position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 35px; animation: twinkle 1.5s infinite; }
+        
+        .final-shayari { font-family: 'Nunito'; font-size: 16px; font-weight: 800; color: #590d22; background: rgba(255,255,255,0.9); padding: 20px; border-radius: 20px; border: 3px dashed #ff4d6d; text-align: center; max-width: 320px; line-height: 1.6; box-shadow: 0 10px 20px rgba(255, 77, 109, 0.1); }
+    </style>
+</head>
+<body>
+
+    <div id="bg"></div>
+    <div id="bg-hearts"></div>
+
+    <audio id="bg-music" loop>
+        <source src="yetunekyakiya.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="stage-pass" class="stage active">
+        <div class="cute-box" id="login-box">
+            <h1 class="title">Unlock Surprise 💌</h1>
+            <p style="font-weight: 800; margin-bottom: 20px; color: #a4133c;">Hamara secret password dalo ji!</p>
+            <input type="number" id="pin" class="pin-input" placeholder="****" oninput="if(this.value.length > 4) this.value = this.value.slice(0,4);">
+            <div id="error" class="error-msg">Galat Password! Wapas socho 🤔</div>
+            <button class="btn" onclick="checkPin()">Open Lock 🔓</button>
+        </div>
+    </div>
+
+    <div id="stage-shayari" class="stage">
+        <div style="width: 100%; max-width: 350px;">
+            <h1 class="title" style="text-align:center; font-size:30px; margin-bottom: 20px;">Kuch Baatein... ✨</h1>
+            
+            <div class="shayari-box" id="s1">
+                "Appki muskurahat meri pehchaan hai, <br>aapki khushi meri jaan hai..." 💖
+            </div>
+            
+            <div class="shayari-box" id="s2">
+                "Kuch toh jadoo hai aapke pyaar mein, <br>bina dekhe aapko raha nahi jata..." 🥺
+            </div>
+            
+            <div class="shayari-box" id="s3">
+                "Dooriyan chahe jitni bhi hon, <br>mere dil ke sabse kareeb sirf aap hai!" 🌹
+            </div>
+
+            <button class="btn" id="final-btn" onclick="nextStage('stage-shayari', 'stage-kiss')">Show Final Surprise 🎁</button>
+        </div>
+    </div>
+
+    <div id="stage-kiss" class="stage">
+        <h1 class="title">Surprise! 🫣</h1>
+        <p style="font-weight: 800; margin-bottom: 25px; text-align: center; color: #800f2f;"> <br>Babyyy lips pa ek kiss kijiye na! 💋</p>
+        
+        <div class="polaroid" id="kiss-area">
+            <img src="photo1.png.webp" class="my-photo" alt="My Photo" onerror="this.src='https://placehold.co/260x320/ffe5ec/ff4d6d?text=Meri+Photo+Daalo'">
+            <div class="polaroid-text">Kiss Me babyyy! 😘</div>
+        </div>
+
+        <div class="kiss-bar-bg" id="progress-container">
+            <div class="kiss-bar-fill" id="progress-fill"></div>
+        </div>
+        <div id="status-text">Touch your lips to the photo!</div>
+    </div>
+
+    <div id="stage-final" class="stage">
+        <h1 class="title" style="font-size: 38px;">I Love You! 🥰</h1>
+        
+        <div class="couple-polaroid">
+            <img src="photo2.png.jpg" class="my-photo" alt="Our Photo" onerror="this.src='https://placehold.co/280x300/ffb3c6/fff?text=Humari+Photo+Daalo'">
+            <div class="polaroid-text" style="bottom: 20px;">🎀</div>
+        </div>
+
+        <div class="final-shayari">
+            Lips se jo chhua aapne, dil dhadak sa gaya... <br>
+            Yeh dooriyon ka bandhan aaj thoda aur pighal gaya! <br>
+            Ummmmmaaaaahhh! 💋
+        </div>
+    </div>
+
+    <script>
+        // --- Background Floating Hearts Generator ---
+        setInterval(() => {
+            const h = document.createElement('div');
+            h.classList.add('bg-heart');
+            h.innerHTML = ['💖', '🌸', '✨', '🎀'][Math.floor(Math.random()*4)];
+            h.style.left = Math.random() * 100 + 'vw';
+            h.style.animationDuration = (Math.random() * 4 + 4) + 's';
+            document.getElementById('bg-hearts').appendChild(h);
+            setTimeout(() => h.remove(), 8000);
+        }, 800);
+
+        // --- STAGE 1: PIN CHECK WITH WIGGLE ---
+        function checkPin() {
+            let pin = document.getElementById('pin').value;
+            const errorMsg = document.getElementById('error');
+            const box = document.getElementById('login-box');
+            
+            document.getElementById('bg-music').play().catch(()=>{});
+
+            if(pin === "1425") {
+                errorMsg.style.opacity = '0';
+                nextStage('stage-pass', 'stage-shayari');
+                startShayariAnimation();
+            } else {
+                errorMsg.style.opacity = '1';
+                box.classList.remove('wiggle');
+                void box.offsetWidth; // trigger reflow
+                box.classList.add('wiggle');
+                if(navigator.vibrate) navigator.vibrate([100, 50, 100]); // Error vibration
+            }
+        }
+
+        function nextStage(hideId, showId) {
+            document.getElementById(hideId).classList.remove('active');
+            setTimeout(() => { document.getElementById(showId).classList.add('active'); }, 500);
+        }
+
+        // --- STAGE 2: BOUNCY SHAYARI ANIMATION ---
+        function startShayariAnimation() {
+            setTimeout(() => { document.getElementById('s1').classList.add('show'); }, 600);
+            setTimeout(() => { document.getElementById('s2').classList.add('show'); }, 2000);
+            setTimeout(() => { document.getElementById('s3').classList.add('show'); }, 3400);
+            setTimeout(() => { document.getElementById('final-btn').classList.add('show'); }, 4800);
+        }
+
+        // --- STAGE 3: KISS DETECTION WITH PARTICLES & SQUISH ---
+        const kissArea = document.getElementById('kiss-area');
+        const fillEl = document.getElementById('progress-fill');
+        const containerEl = document.getElementById('progress-container');
+        const statusEl = document.getElementById('status-text');
+        
+        let kissTimer;
+        let progress = 0;
+        let isKissing = false;
+        let kissComplete = false;
+        let particleTimer;
+
+        function startKiss(e) {
+            if(kissComplete) return;
+            e.preventDefault();
+            isKissing = true;
+            
+            kissArea.classList.add('kissing'); // Squish effect
+            containerEl.style.display = 'block';
+            statusEl.innerText = "Receiving kiss... 💋";
+            
+            // Spawn tiny hearts from the photo while kissing
+            particleTimer = setInterval(() => {
+                let p = document.createElement('div');
+                p.classList.add('kiss-particle');
+                p.innerHTML = '💕';
+                p.style.left = (Math.random() * 80 + 10) + '%';
+                p.style.top = (Math.random() * 80 + 10) + '%';
+                kissArea.appendChild(p);
+                setTimeout(() => p.remove(), 1000);
+            }, 300);
+
+            kissTimer = setInterval(() => {
+                progress += 5;
+                fillEl.style.width = progress + '%';
+                
+                if(navigator.vibrate && progress % 20 === 0) navigator.vibrate(30);
+
+                if(progress >= 100) { finishKiss(); }
+            }, 100);
+        }
+
+        function stopKiss(e) {
+            if(kissComplete) return;
+            e.preventDefault();
+            isKissing = false;
+            kissArea.classList.remove('kissing');
+            clearInterval(kissTimer);
+            clearInterval(particleTimer);
+            
+            if(progress < 100 && progress > 0) {
+                progress = 0;
+                fillEl.style.width = '0%';
+                statusEl.innerText = "Pura kiss karo ji! beech mein mat chhoro 🥺";
+            }
+        }
+
+        function finishKiss() {
+            clearInterval(kissTimer);
+            clearInterval(particleTimer);
+            kissComplete = true;
+            kissArea.classList.remove('kissing');
+            
+            if(navigator.vibrate) navigator.vibrate([100, 50, 100, 200, 100]);
+            statusEl.innerText = "Perfect! 😘 Muahhh!";
+            statusEl.style.color = "#10b981";
+
+            setTimeout(() => {
+                nextStage('stage-kiss', 'stage-final');
+                fireConfetti();
+            }, 1200);
+        }
+
+        kissArea.addEventListener('mousedown', startKiss);
+        kissArea.addEventListener('mouseup', stopKiss);
+        kissArea.addEventListener('mouseleave', stopKiss);
+        kissArea.addEventListener('touchstart', startKiss, {passive: false});
+        kissArea.addEventListener('touchend', stopKiss, {passive: false});
+        kissArea.addEventListener('touchcancel', stopKiss, {passive: false});
+
+        // --- STAGE 4: GRAND CONFETTI CELEBRATION ---
+        function fireConfetti() {
+            setTimeout(() => {
+                const duration = 3000;
+                const end = Date.now() + duration;
+
+                (function frame() {
+                    confetti({
+                        particleCount: 5,
+                        angle: 60,
+                        spread: 55,
+                        origin: { x: 0 },
+                        colors: ['#ff4d6d', '#ffb3c6']
+                    });
+                    confetti({
+                        particleCount: 5,
+                        angle: 120,
+                        spread: 55,
+                        origin: { x: 1 },
+                        colors: ['#ff4d6d', '#ffb3c6']
+                    });
+
+                    if (Date.now() < end) {
+                        requestAnimationFrame(frame);
+                    }
+                }());
+            }, 500);
+        }
+    </script>
+</body>
+</html>
